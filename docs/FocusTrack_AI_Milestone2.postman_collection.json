@@ -1,0 +1,182 @@
+{
+  "info": {
+    "name": "FocusTrack AI - Milestone 2 API",
+    "_postman_id": "focustrack-ai-milestone-2",
+    "description": "Complete 15-endpoint Postman collection for FocusTrack AI Milestone 2.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000" },
+    { "key": "access_token", "value": "" },
+    { "key": "user_id", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1. Register",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"mentor_demo@example.com\",\n  \"full_name\": \"Mentor Demo\",\n  \"password\": \"StrongPass123!\"\n}"
+        },
+        "url": "{{base_url}}/auth/register"
+      }
+    },
+    {
+      "name": "2. Login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const data = pm.response.json();",
+              "if (data.access_token) { pm.collectionVariables.set('access_token', data.access_token); }",
+              "if (data.user && data.user.id) { pm.collectionVariables.set('user_id', String(data.user.id)); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"mentor_demo@example.com\",\n  \"password\": \"StrongPass123!\"\n}"
+        },
+        "url": "{{base_url}}/auth/login"
+      }
+    },
+    {
+      "name": "3. Logout",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+        "url": "{{base_url}}/auth/logout"
+      }
+    },
+    {
+      "name": "4. Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/health"
+      }
+    },
+    {
+      "name": "5. Get Current User",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+        "url": "{{base_url}}/users/me"
+      }
+    },
+    {
+      "name": "6. Get Users",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+        "url": "{{base_url}}/users"
+      }
+    },
+    {
+      "name": "7. Get User by ID",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+        "url": "{{base_url}}/users/{{user_id}}"
+      }
+    },
+    {
+      "name": "8. Update Profile (PUT)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{access_token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"full_name\": \"Mentor Demo Updated\",\n  \"avatar_color\": \"#80EBD3\",\n  \"onboarding_completed\": true,\n  \"productivity_goals\": [\"Deep Work Coding\"],\n  \"daily_focus_target_minutes\": 240,\n  \"work_start_hour\": \"09:00\",\n  \"work_end_hour\": \"18:00\",\n  \"theme\": \"dark\",\n  \"ai_consent\": true\n}"
+        },
+        "url": "{{base_url}}/users/me"
+      }
+    },
+    {
+      "name": "9. Partially Update Profile (PATCH)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{access_token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"daily_focus_target_minutes\": 300\n}"
+        },
+        "url": "{{base_url}}/users/me"
+      }
+    },
+    {
+      "name": "10. Delete Account",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+        "url": "{{base_url}}/users/me"
+      }
+    },
+    {
+      "name": "11. Create Study Task",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{access_token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Complete Milestone 2 API Docs\",\n  \"description\": \"Verify all 15 Postman requests\",\n  \"status\": \"todo\",\n  \"priority\": \"high\",\n  \"due_date\": \"2026-11-28\",\n  \"estimated_minutes\": 45\n}"
+        },
+        "url": "{{base_url}}/study/tasks"
+      }
+    },
+    {
+      "name": "12. Get Study Tasks",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+        "url": "{{base_url}}/study/tasks"
+      }
+    },
+    {
+      "name": "13. Daily Report",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+        "url": "{{base_url}}/study/daily-report"
+      }
+    },
+    {
+      "name": "14. Save Focus Session",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{access_token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mode\": \"focus\",\n  \"planned_minutes\": 25,\n  \"actual_seconds\": 1500,\n  \"start_time\": \"2026-11-28T10:00:00Z\",\n  \"end_time\": \"2026-11-28T10:25:00Z\",\n  \"notes\": \"Pomodoro deep work block\"\n}"
+        },
+        "url": "{{base_url}}/analytics/sessions"
+      }
+    },
+    {
+      "name": "15. Focus DNA",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+        "url": "{{base_url}}/analytics/focus-dna"
+      }
+    }
+  ]
+}
