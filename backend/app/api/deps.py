@@ -6,7 +6,7 @@ and JWT authentication with SQLite token revocation checks.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Optional
+from typing import TYPE_CHECKING, Any, Optional
 
 import jwt
 from fastapi import Depends, HTTPException, Request, status
@@ -17,7 +17,9 @@ from backend.app.core.security import decode_access_token
 from database.db_manager import DatabaseManager
 from integration.receiver import BrowserTelemetryReceiver
 from integration.sync_manager import SyncManager
-from monitor.activity_tracker import ActivityTracker
+
+if TYPE_CHECKING:
+    from monitor.activity_tracker import ActivityTracker
 
 _bearer_scheme = HTTPBearer(auto_error=False)
 
