@@ -1,4 +1,4 @@
-pywin32>=306
+pywin32>=306; sys_platform == "win32"
 psutil>=5.9.0
 streamlit>=1.32.0
 plotly>=5.18.0

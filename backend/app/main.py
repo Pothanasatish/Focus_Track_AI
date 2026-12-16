@@ -11,10 +11,13 @@ Swagger UI:
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import AsyncIterator
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 import config as root_config
 from backend.app.api import analytics, auth, study, translation, users
@@ -85,6 +88,27 @@ def create_app(db_path: str | None = None, start_receiver: bool = True) -> FastA
             "desktop_monitor_status": tracker.status,
             "browser_receiver_running": rx["receiver_running"],
         }
+
+    # Serve built React + Vite PWA bundle when present (single-service deployment)
+    frontend_dist = Path(root_config.BASE_DIR) / "frontend" / "dist"
+    if frontend_dist.is_dir():
+        assets_dir = frontend_dist / "assets"
+        if assets_dir.is_dir():
+            app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
+
+        @app.get("/{full_path:path}", include_in_schema=False)
+        def serve_spa(full_path: str) -> FileResponse:
+            api_prefixes = ("auth/", "users/", "study/", "analytics/", "translation/", "health", "docs", "redoc", "openapi.json")
+            if full_path in ("auth", "users", "study", "analytics", "translation") or full_path.startswith(api_prefixes):
+                raise HTTPException(status_code=404, detail="Not found")
+            candidate = (frontend_dist / full_path).resolve() if full_path else None
+            if (
+                candidate is not None
+                and candidate.is_file()
+                and frontend_dist.resolve() in candidate.parents
+            ):
+                return FileResponse(str(candidate))
+            return FileResponse(str(frontend_dist / "index.html"))
 
     return app
 

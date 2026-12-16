@@ -2,7 +2,8 @@
  * Centralized FastAPI client with JWT token management and error handling.
  */
 
-const API_BASE = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000";
+const API_BASE =
+  import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? "http://127.0.0.1:8000" : "");
 const TOKEN_KEY = "focustrack_jwt_token";
 
 export function getStoredToken() {
@@ -34,7 +35,7 @@ async function request(path, { method = "GET", body, auth = true } = {}) {
       body: body !== undefined ? JSON.stringify(body) : undefined,
     });
   } catch (_err) {
-    throw new Error("Cannot reach FocusTrack backend server (http://127.0.0.1:8000).");
+    throw new Error(`Cannot reach FocusTrack backend server (${API_BASE || "same-origin"}).`);
   }
 
   const text = await res.text();

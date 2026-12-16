@@ -43,3 +43,7 @@ ALLOWED_FRONTEND_ORIGINS: list[str] = [
     "http://localhost:8501",
     "http://127.0.0.1:8501",
 ]
+_extra_origins = [
+    o.strip() for o in os.getenv("CORS_ORIGINS", "").split(",") if o.strip()
+]
+ALLOWED_FRONTEND_ORIGINS.extend(_extra_origins)
